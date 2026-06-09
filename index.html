@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Dorado - Control de Turnos</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation bar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-square-parking"></i>
+                <span>Parking Dorado</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="calendar-tab">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Calendario</span>
+                </li>
+                <li data-tab="employees-tab">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Personal</span>
+                </li>
+                <li data-tab="reports-tab">
+                    <i class="fa-solid fa-chart-bar"></i>
+                    <span>Reportes</span>
+                </li>
+                <li data-tab="rules-tab">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Reglas de Turnos</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main content area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>Control de Turnos</h1>
+                    <p id="current-month-display">Junio 2026</p>
+                </div>
+                <div class="header-actions">
+                    <div class="month-selector">
+                        <button id="prev-month-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="month" id="month-input" value="2026-06">
+                        <button id="next-month-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <button id="generate-btn" class="btn btn-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generar Turnos</span>
+                    </button>
+                    <button id="export-btn" class="btn btn-secondary">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Exportar</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Tab: Calendar -->
+            <section id="calendar-tab" class="tab-content active">
+                <div class="calendar-card">
+                    <!-- Weekday Headers -->
+                    <div class="calendar-grid-header">
+                        <div>Lunes</div>
+                        <div>Martes</div>
+                        <div>Miércoles</div>
+                        <div>Jueves</div>
+                        <div>Viernes</div>
+                        <div>Sábado</div>
+                        <div>Domingo</div>
+                    </div>
+                    <!-- Calendar Days Grid -->
+                    <div class="calendar-grid" id="calendar-days">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Daily Schedule Details Pane -->
+                <div class="details-card">
+                    <h3>Detalle del Día: <span id="selected-date-str">Selecciona un día</span></h3>
+                    <div class="daily-shifts-list" id="daily-shifts-list">
+                        <p class="empty-state">Selecciona un día en el calendario para ver y editar los turnos asignados.</p>
+                    </div>
+                </div>
+
+                <!-- Daily Tasks Details Pane -->
+                <div class="details-card" style="margin-top: 24px;">
+                    <h3>Tareas Diarias (Cocina y Aseo): <span id="selected-tasks-date-str">Selecciona un día</span></h3>
+                    <div class="daily-tasks-list" id="daily-tasks-list">
+                        <p class="empty-state">Selecciona un día en el calendario para ver las tareas diarias de Cocina y Aseo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Employees -->
+            <section id="employees-tab" class="tab-content">
+                <div class="employees-container">
+                    <div class="employees-list-card">
+                        <div class="card-header">
+                            <h2>Lista de Personal</h2>
+                            <button id="open-add-emp-btn" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-plus"></i> Agregar
+                            </button>
+                        </div>
+                        <div class="employee-grid" id="employee-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Rules -->
+            <section id="rules-tab" class="tab-content">
+                <div class="rules-card">
+                    <h2>Reglas del Sistema de Turnos</h2>
+                    <p class="rules-subtitle">El motor calcula automáticamente las asignaciones basándose en estas directrices de colores:</p>
+                    
+                    <div class="rules-grid">
+                        <div class="rule-item red-blue">
+                            <div class="rule-header">
+                                <div class="badge red">Rojo</div>
+                                <div class="badge blue">Azul</div>
+                            </div>
+                            <p><strong>Lunes a Viernes:</strong> Turno estándar diurno (06:00 - 18:00).</p>
+                            <p><strong>Fines de semana:</strong> No trabajan habitualmente. Apoyan de manera intercalada cada 15 días: uno trabaja el Sábado (07:00 - 16:00) y el otro el Domingo (06:00 - 18:00).</p>
+                        </div>
+
+                        <div class="rule-item green">
+                            <div class="rule-header">
+                                <div class="badge green">Verde</div>
+                            </div>
+                            <p><strong>Lunes a Domingo:</strong> Solo trabaja en el turno de noche (18:00 - 06:00).</p>
+                            <p><strong>Descanso:</strong> Descansa un sábado cada 15 días (libre desde el sábado a las 06:00 hasta el domingo a las 18:00).</p>
+                        </div>
+
+                        <div class="rule-item yellow-grey">
+                            <div class="rule-header">
+                                <div class="badge yellow">Amarillo</div>
+                                <div class="badge grey">Gris</div>
+                            </div>
+                            <p><strong>Lunes a Viernes:</strong> Rotación semanal de turnos:</p>
+                            <ul>
+                                <li>Semana A: Amarillo (06:00 - 22:00) / Gris (05:00 - 18:00)</li>
+                                <li>Semana B: Gris (06:00 - 22:00) / Amarillo (05:00 - 18:00)</li>
+                            </ul>
+                            <p><strong>Sábados:</strong>
+                                <ul>
+                                    <li>Si Verde trabaja: El de (06-22) hace su turno; el de (05-18) hace (06-18).</li>
+                                    <li>Si Verde descansa: El de (06-22) cubre la noche de Verde (18-06); el de (05-18) hace (06-18).</li>
+                                </ul>
+                            </p>
+                            <p><strong>Domingos:</strong> Descanso dominical intercalado. El que le toca trabajar hace cobertura.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración de Tareas settings card -->
+                <div class="rules-card" style="margin-top: 24px;">
+                    <h2>Configuración de Tareas</h2>
+                    <p class="rules-subtitle">Modifica los horarios predeterminados para el aseo de baños y la cocina:</p>
+                    <form id="settings-form">
+                        <div style="display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="settings-bath-time">Horario Lavado de Baños</label>
+                                <input type="text" id="settings-bath-time" required placeholder="Ej. 09:00 - 11:00">
+                            </div>
+                            <div class="form-group" style="flex: 1; min-width: 200px;">
+                                <label for="settings-lunch-time">Horario Cocina (Almuerzo)</label>
+                                <input type="text" id="settings-lunch-time" required placeholder="Ej. 12:00 - 14:00">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Tab: Reports / Asistencia -->
+            <section id="reports-tab" class="tab-content">
+                <div class="reports-header">
+                    <div>
+                        <h2>Reporte de Asistencia y Pago</h2>
+                        <p class="rules-subtitle" id="report-month-label">Junio 2026</p>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <button id="export-report-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                        </button>
+                        <button id="print-report-btn" class="btn btn-secondary">
+                            <i class="fa-solid fa-print"></i> Imprimir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="report-summary-grid" id="report-summary-grid">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="report-table-card">
+                    <h3><i class="fa-solid fa-table-list"></i> Detalle de Asistencia del Mes</h3>
+                    <div class="report-table-wrapper">
+                        <table class="report-table" id="report-table">
+                            <thead>
+                                <tr id="report-table-head">
+                                    <!-- Rendered by JS -->
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Confirm Delete Employee -->
+    <div class="modal-overlay" id="confirm-delete-modal">
+        <div class="modal" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>⚠️ Eliminar Empleado</h3>
+                <button class="close-modal-btn" id="close-confirm-delete-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-muted); font-size: 15px;">¿Estás seguro de que deseas eliminar a <strong id="confirm-delete-name" style="color: var(--text-main);"></strong> de la nómina? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer" style="margin-top: 8px;">
+                    <button type="button" class="btn btn-secondary" id="cancel-delete-btn">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirm-delete-btn">Sí, Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Employee -->
+    <div class="modal-overlay" id="employee-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Agregar Empleado</h3>
+                <button class="close-modal-btn" id="close-emp-modal-btn">&times;</button>
+            </div>
+            <form id="employee-form" class="modal-body">
+                <input type="hidden" id="emp-id">
+                <div class="form-group">
+                    <label for="emp-name">Nombre</label>
+                    <input type="text" id="emp-name" required placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="emp-color">Color / Rol del Cargo</label>
+                    <select id="emp-color" required>
+                        <option value="red">Rojo (Apoyo Fin de Semana)</option>
+                        <option value="blue">Azul (Apoyo Fin de Semana)</option>
+                        <option value="green">Verde (Noches)</option>
+                        <option value="yellow">Amarillo (Rotación Semanal)</option>
+                        <option value="grey">Gris (Rotación Semanal)</option>
+                        <option value="orange">Naranja (Rotación Semanal)</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-emp-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Shift Override -->
+    <div class="modal-overlay" id="shift-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Editar Turno Especial</h3>
+                <button class="close-modal-btn" id="close-shift-modal-btn">&times;</button>
+            </div>
+            <form id="shift-form" class="modal-body">
+                <input type="hidden" id="shift-date">
+                <input type="hidden" id="shift-emp-id">
+                <div class="form-group">
+                    <label>Empleado</label>
+                    <p id="shift-emp-name" class="static-val">Nombre</p>
+                </div>
+                <div class="form-group">
+                    <label for="shift-time">Horario del Turno</label>
+                    <input type="text" id="shift-time" placeholder="Ej. 06:00 - 18:00, Descanso, etc.">
+                    <small class="form-hint">Escribe "Descanso" para asignar día libre.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-shift-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Aplicar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Modal: Edit Task Override -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="task-modal-title">Editar Asignación de Tarea</h3>
+                <button class="close-modal-btn" id="close-task-modal-btn">&times;</button>
+            </div>
+            <form id="task-override-form" class="modal-body">
+                <input type="hidden" id="task-override-date">
+                <input type="hidden" id="task-override-type">
+                
+                <div class="form-group">
+                    <label id="task-override-label">Tarea a modificar</label>
+                    <p id="task-override-desc" class="static-val">Descripción de la tarea</p>
+                </div>
+                <div class="form-group">
+                    <label for="task-override-assignee">Asignado a</label>
+                    <select id="task-override-assignee" required class="form-select">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="reset-task-btn" style="margin-right: auto;">Restaurar Automático</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-task-btn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Attendance -->
+    <div class="modal-overlay" id="attendance-modal">
+        <div class="modal" style="max-width: 440px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="att-modal-title">Registrar Asistencia</h3>
+                    <p id="att-modal-subtitle" style="color:var(--text-muted);font-size:13px;margin-top:4px;"></p>
+                </div>
+                <button class="close-modal-btn" id="close-att-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="att-date">
+                <input type="hidden" id="att-emp-id">
+                <div class="form-group">
+                    <label>Estado de Asistencia</label>
+                    <div class="att-status-group">
+                        <label class="att-radio-btn" id="att-btn-present">
+                            <input type="radio" name="att-status" value="present">
+                            <span><i class="fa-solid fa-circle-check"></i> Asistió</span>
+                        </label>
+                        <label class="att-radio-btn" id="att-btn-absent">
+                            <input type="radio" name="att-status" value="absent">
+                            <span><i class="fa-solid fa-circle-xmark"></i> No Asistió</span>
+                        </label>
+                        <label class="att-radio-btn" id="att-btn-replaced">
+                            <input type="radio" name="att-status" value="replaced">
+                            <span><i class="fa-solid fa-arrows-rotate"></i> Reemplazado</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" id="att-replacement-group" style="display:none;">
+                    <label for="att-replacement">Cubierto por</label>
+                    <select id="att-replacement">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="att-notes">Observaciones (opcional)</label>
+                    <input type="text" id="att-notes" placeholder="Ej: Se enfermó, llegó tarde...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-att-btn">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="save-att-btn">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
